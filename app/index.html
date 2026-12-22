@@ -8,10 +8,9 @@
 <style>
 @font-face{font-family:"Kinande Lecture";src:url(KinandeLecture-Regular.woff2) format("woff2");font-weight:400}
 @font-face{font-family:"Kinande Lecture";src:url(KinandeLecture-Bold.woff2) format("woff2");font-weight:700}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d06);--ink:light-dark(#2b1207,#f7e9d2);--soft:light-dark(#6d5143,#c9ae97);
---line:light-dark(#e6dad2,#46291b);--sel:light-dark(#fdeec3,#432510);--link:light-dark(#a3121f,#ffb02e);
---band:light-dark(#e8ae1f,#5a2a0c);--bandink:light-dark(#2b1207,#ffe9bd);--field:light-dark(#fff,#1d0d06)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#2b1207;--soft:#6d5143;--line:#e6dad2;--sel:#fdeec3;--link:#a3121f;--band:#e8ae1f;--bandink:#2b1207;--field:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d0d06;--ink:#f7e9d2;--soft:#c9ae97;--line:#46291b;--sel:#432510;--link:#ffb02e;--band:#5a2a0c;--bandink:#ffe9bd;--field:#1d0d06}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d0d06;--ink:#f7e9d2;--soft:#c9ae97;--line:#46291b;--sel:#432510;--link:#ffb02e;--band:#5a2a0c;--bandink:#ffe9bd;--field:#1d0d06}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Kinande Lecture",Andika,"Charis SIL","Noto Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -184,7 +183,10 @@ function fiche(a,jour){
  $('aimer').onclick=()=>{favoris.has(a.id)?favoris.delete(a.id):favoris.add(a.id);try{localStorage.setItem('favoris',JSON.stringify([...favoris]))}catch{}
   const o=favoris.has(a.id);$('aimer').textContent=o?'Favori ajouté':'+ Favori';$('aimer').setAttribute('aria-pressed',o);if(e.fav){chercher();lister()}};
  $('copier').onclick=async()=>{const t=[a.m+(a.c?` (${a.c})`:'')+(a.f0?' : '+a.f0:''),...(a.ex||[]).map(x=>x.join(' : '))].join('\n');
-  try{await navigator.clipboard.writeText(t);$('copier').textContent='Copié'}catch{$('copier').textContent='Copie refusée'}};
+  let ok=true;
+  try{await navigator.clipboard.writeText(t)}
+  catch{const z=document.createElement('textarea');z.value=t;document.body.append(z);z.select();ok=document.execCommand('copy');z.remove()}
+  $('copier').textContent=ok?'Copié':'Copie refusée'};
 }
 let venu=false; // vrai si la fiche a été ouverte depuis la liste
 function router(){

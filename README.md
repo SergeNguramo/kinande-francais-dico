@@ -43,6 +43,18 @@ Produit `donnees/dictionnaire-hors-ligne.html`, un seul fichier à ouvrir dans u
 et `donnees/app/`, la même page à servir par un serveur web. Les deux contiennent le texte du dictionnaire :
 elles ne doivent pas être publiées sans l'autorisation du Musée. Le code de la page est dans `app/index.html`.
 
+### Android
+
+```bash
+sudo apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk
+scripts/construire_apk.sh 1     # numéro de version, à augmenter à chaque mise à jour
+adb install -r donnees/dictionnaire-kinande.apk
+```
+
+Le script fonctionne sous Ubuntu (ou WSL sous Windows). L'application marche sans connexion et ne demande
+aucune autorisation (Android 5.0 ou plus récent). La clé de signature est créée dans `donnees/signature/` :
+gardez-en une copie privée, car elle est indispensable pour mettre à jour l'application déjà installée.
+
 La police « Kinande Lecture » est une version réduite d'Andika (SIL International), sous licence SIL OFL 1.1
 (`app/KinandeLecture-OFL.txt`).
 
