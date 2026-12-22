@@ -216,7 +216,8 @@ addEventListener('claude:export',v=>v.detail.setRows('#liste',res.filter(r=>!r.h
  try{
   const t=$('donnees').textContent.trim();
   let j;
-  if(t)j=JSON.parse(t); // version hors ligne : données dans la page
+  if(window.lireDonnees)j=await lireDonnees(); // version web protégée (app/web/porte.js)
+  else if(t)j=JSON.parse(t); // version hors ligne : données dans la page
   else{const r=await fetch('donnees.json');if(!r.ok)throw r.status;j=await r.json()}
   j={dico:j.filter(o=>!Array.isArray(o)),index:j.filter(Array.isArray)};
   preparer(j);

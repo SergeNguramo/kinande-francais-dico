@@ -43,6 +43,17 @@ Produit `donnees/dictionnaire-hors-ligne.html`, un seul fichier à ouvrir dans u
 et `donnees/app/`, la même page à servir par un serveur web. Les deux contiennent le texte du dictionnaire :
 elles ne doivent pas être publiées sans l'autorisation du Musée. Le code de la page est dans `app/index.html`.
 
+### Site web protégé
+
+```bash
+pip install cryptography
+python3 scripts/construire_web.py donnees
+```
+
+Produit `donnees/site-web.zip`, à extraire sur n'importe quel hébergement **https**. Les données y sont chiffrées
+(AES-256-GCM) et s'ouvrent avec le mot de passe créé dans `donnees/acces-site.json`. Après la première visite,
+le site fonctionne sans connexion et peut être ajouté à l'écran d'accueil.
+
 ### Android
 
 ```bash
