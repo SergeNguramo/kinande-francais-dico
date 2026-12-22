@@ -1,0 +1,4 @@
+# Contenu sous droits du MRAC (Tervuren) : ne pas publier sans autorisation écrite
+donnees/
+*.pdf
+__pycache__/
