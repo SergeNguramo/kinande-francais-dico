@@ -33,6 +33,21 @@ sont séparés par ` | `, dans le même ordre en kinande et en français. La col
 sans tons ni cédilles. `page` est la page imprimée du livre. Le JSON garde en plus le texte complet de
 chaque article (`article`).
 
+## Application
+
+```bash
+python3 scripts/construire_app.py donnees
+```
+
+Produit `donnees/dictionnaire-hors-ligne.html`, un seul fichier à ouvrir dans un navigateur sans connexion,
+et `donnees/app/`, la même page à servir par un serveur web. Les deux contiennent le texte du dictionnaire :
+elles ne doivent pas être publiées sans l'autorisation du Musée. Le code de la page est dans `app/index.html`.
+
+La police « Kinande Lecture » est une version réduite d'Andika (SIL International), sous licence SIL OFL 1.1
+(`app/KinandeLecture-OFL.txt`).
+
+## Limites
+
 La séparation entre exemples et traductions repose sur la typographie du livre : en cas de doute,
 le champ `article` fait foi.
 

@@ -188,11 +188,13 @@ def analyser(page, runs):
                     a[liste] += [v for v in re.split(r"\s*[,;]\s*", s) if v]
                 continue
             liste = None
+        if s == ")" and not segs:  # parenthèse en trop après le radical
+            continue
         if not cat and not segs:
             if k == "I" and CAT.match(s) and len(s) < 30:
                 cat = s
                 continue
-            m = re.match(r"((?:n|pron)\. \d+(?:/\d+)?) (.*)", s) if k == "R" else None
+            m = re.match(r"((?:n|pron)\. \d+(?:/\d+)?) (.*)", s.lstrip(") ")) if k == "R" else None
             if m:
                 cat, t = m[1], m[2] + " "
         if segs and segs[-1][0] == k:

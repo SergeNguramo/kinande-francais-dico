@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dictionnaire kinande</title>
+<meta name="claude:search" content="Dictionnaire kinande-français à consulter. On cherche un mot kinande ou français, sans avoir à taper les tons ni les cédilles, puis on ouvre l'article avec sa traduction, ses exemples et ses variantes. Bandeau ocre avec champ de recherche, liste de mots et fiche détaillée ; favoris et mot du jour.">
+<style>
+@font-face{font-family:"Kinande Lecture";src:url(KinandeLecture-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Kinande Lecture";src:url(KinandeLecture-Bold.woff2) format("woff2");font-weight:700}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d06);--ink:light-dark(#2b1207,#f7e9d2);--soft:light-dark(#6d5143,#c9ae97);
+--line:light-dark(#e6dad2,#46291b);--sel:light-dark(#fdeec3,#432510);--link:light-dark(#a3121f,#ffb02e);
+--band:light-dark(#e8ae1f,#5a2a0c);--bandink:light-dark(#2b1207,#ffe9bd);--field:light-dark(#fff,#1d0d06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Kinande Lecture",Andika,"Charis SIL","Noto Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:start}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--band);color:var(--bandink);padding:14px max(16px,3vw) 14px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 10px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 240px;height:50px;padding:0 16px;border:2px solid var(--bandink);border-radius:8px;background:var(--field);color:var(--ink);font-size:19px}
+#q::placeholder{color:var(--soft);opacity:1}
+fieldset{border:2px solid var(--bandink);border-radius:8px;margin:0;padding:0;display:flex;overflow:hidden;flex:1 1 auto}
+fieldset button{flex:1;min-height:46px;padding:0 14px;text-align:center;white-space:nowrap}
+fieldset [aria-pressed=true]{background:var(--bandink);color:var(--band);font-weight:700}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+#gauche,#fiche{overflow-y:auto;min-height:0}
+#outils{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px max(16px,3vw);border-bottom:1px solid var(--line)}
+#compte{flex:1 1 80px;color:var(--soft);font-size:15px}
+select,.bouton{min-height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.bouton[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lettres{display:flex;flex-wrap:wrap;padding:6px max(10px,calc(3vw - 6px));border-bottom:1px solid var(--line)}
+#lettres button{min-width:40px;min-height:44px;text-align:center;border-radius:6px}
+#lettres [aria-pressed=true]{background:var(--sel);font-weight:700}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{border-bottom:1px solid var(--line)}
+#liste h2{font-size:16px;margin:0;padding:18px max(16px,3vw) 6px}
+.mot{display:block;width:100%;padding:9px max(16px,3vw)}
+.mot:hover{background:var(--sel)}.mot[aria-current=true]{background:var(--sel)}
+.mot b{font-size:19px}.mot small{color:var(--soft);font-size:14px;margin-inline-start:8px}
+.mot span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr{padding:9px max(16px,3vw)}.fr b{font-size:18px}
+.liens{display:flex;flex-wrap:wrap;gap:0 18px}
+.lien{color:var(--link);font-weight:700;min-height:44px;overflow-wrap:anywhere}
+.lien:hover{text-decoration:underline}
+#plus{margin:16px max(16px,3vw) 32px}
+.vide{padding:24px max(16px,3vw)}
+#fiche{padding:20px max(16px,3vw) 40px;display:none}
+#fiche h2{font-size:clamp(32px,5vw,50px);line-height:1.25;margin:4px 0;overflow-wrap:anywhere}
+#fiche h3{font-size:16px;margin:26px 0 4px;color:var(--soft)}
+#fiche p{margin:0;max-width:66ch}
+.sens{font-size:20px;margin-top:16px!important}
+.gram{color:var(--soft)}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:0;max-width:66ch}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.source{font-size:14px;color:var(--soft);margin-top:36px!important;border-top:1px solid var(--line);padding-top:12px}
+body.ouvert #gauche{display:none}body.ouvert #fiche{display:block}
+@media(max-width:859px){body.ouvert header{display:none}}
+@media(min-width:860px){
+ main{grid-template-columns:minmax(340px,5fr) 7fr}
+ #gauche,body.ouvert #gauche{display:block;border-inline-end:1px solid var(--line)}
+ #fiche{display:block;padding:28px 4vw 48px}#retour{display:none}
+ h1{margin:0}header{display:flex;align-items:center;gap:32px}form{flex:1}fieldset{flex:0 0 auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Dictionnaire kinande</h1>
+ <form id="recherche" role="search">
+  <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mot à chercher">
+  <fieldset aria-label="Sens de la recherche"><button type="button" id="m-ki">Kinande</button><button type="button" id="m-fr">Français</button></fieldset>
+ </form>
+</header>
+<main>
+ <section id="gauche" aria-label="Résultats">
+  <div id="outils"><span id="compte" role="status">Chargement du dictionnaire…</span>
+   <select id="cat" aria-label="Catégorie"><option value="">Tous les mots</option><option value="nom">Noms</option><option value="verbe">Verbes</option><option value="autre">Autres mots</option></select>
+   <button type="button" id="fav" class="bouton" aria-pressed="false">Favoris</button></div>
+  <div id="lettres" aria-label="Première lettre"></div>
+  <ul id="liste"></ul>
+  <button type="button" id="plus" class="bouton" hidden>Afficher la suite</button>
+ </section>
+ <article id="fiche" tabindex="-1" aria-label="Article"></article>
+</main>
+<script id="donnees" type="application/json"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sans tons, cédilles ni majuscules ; doit donner le même résultat que cle() dans scripts/extraire.py
+const cle=s=>s.replace(/[’‘]/g,"'").replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const PAS=60;
+let D=[],F=[],parId=new Map,parCle=new Map;
+let e={q:'',mode:'ki',cat:'',lettre:'',fav:false};
+let res=[],vus=PAS;
+let favoris=new Set;
+try{favoris=new Set(JSON.parse(localStorage.getItem('favoris')||'[]'))}catch{}
+
+function preparer(j){
+ D=j.dico;
+ for(const a of D){
+  a.k=cle(a.m);a.r=cle(a.rad||'').replace(/\(.*/,'').replace(/^[-–]+|[-–\s]+$/g,'');
+  a.f=cle(a.f0=a.f);a.x=cle((a.ex||[]).map(x=>x.join(' ')).join(' '));
+  a.g=/^nom/.test(a.c)?'nom':/^verbe/.test(a.c)?'verbe':'autre';
+  parId.set(a.id,a);
+  for(const c of new Set([a.k,...a.m.split(',').map(cle)]))parCle.has(c)?parCle.get(c).push(a):parCle.set(c,[a]);
+ }
+ const g=new Map;
+ for(const [f,c,k] of j.index){if(!g.has(f))g.set(f,{f,k:cle(f),l:[]});g.get(f).l.push([k,c])}
+ F=[...g.values()];
+}
+// Article correspondant à un mot : graphie exacte d'abord, sinon sans les tons
+const trouver=m=>{const l=parCle.get(cle(m))||[];return l.find(a=>a.m===m)||l[0]};
+const lien=m=>{const a=trouver(m);return a?`<button type="button" class="lien" data-id="${a.id}">${esc(m)}</button>`:`<span>${esc(m)}</span>`};
+
+const debutDeMot=(t,q)=>{let i=-1;while((i=t.indexOf(q,i+1))>=0)if(!i||/[^a-z0-9]/.test(t[i-1]))return i;return -1};
+function noter(a,q,brut){ // plus petit = plus pertinent ; -1 = hors sujet
+ if(a.k===q)return a.m.toLowerCase()===brut?0:1;
+ if(a.r===q)return 2;
+ if(a.k.startsWith(q))return 3;
+ if(a.r.startsWith(q))return 4;
+ if(a.k.includes(q))return 5;
+ if((a.v||[]).concat(a.s||[]).some(v=>cle(v)===q))return 6;
+ return q.length>2&&debutDeMot(a.x,q)>=0?7:-1;
+}
+const okCat=a=>(!e.cat||a.g===e.cat)&&(!e.fav||favoris.has(a.id));
+function trier(l){return l.filter(x=>x[0]>=0).sort((x,y)=>x[0]-y[0]||x[1].k.length-y[1].k.length||(x[1].id||0)-(y[1].id||0)).map(x=>x[1])}
+function chercher(){
+ const q=cle(e.q),brut=e.q.trim().normalize('NFC').toLowerCase();
+ if(e.mode==='ki'||e.fav){
+  let l=D.filter(okCat);
+  if(q)l=e.mode==='ki'?trier(l.map(a=>[noter(a,q,brut),a])):l.filter(a=>debutDeMot(a.f,q)>=0);
+  else if(e.lettre)l=l.filter(a=>a.k[0]===e.lettre);
+  res=l.map(a=>({a}));return;
+ }
+ const cat=w=>!e.cat||(/^n/.test(w[1])?'nom':/^v/.test(w[1])?'verbe':'autre')===e.cat;
+ let l=F.map(o=>({...o,l:o.l.filter(cat)})).filter(o=>o.l.length);
+ if(!q){res=l.filter(o=>!e.lettre||o.k[0]===e.lettre).map(o=>({o}));return}
+ l=trier(l.map(o=>[o.k===q?0:o.k.startsWith(q)?1:debutDeMot(o.k,q)>=0?2:-1,o]));
+ const deja=new Set(l.flatMap(o=>o.l.map(w=>cle(w[0]))));
+ const d=q.length>1?trier(D.filter(a=>okCat(a)&&!deja.has(a.k)).map(a=>{const i=debutDeMot(a.f,q);return[i<0?-1:Math.min(i,60),a]})):[];
+ res=[...l.map(o=>({o})),...(d.length?[{h:'Trouvé dans les définitions'}]:[]),...d.map(a=>({a}))];
+}
+const court=a=>a.f0||(a.ex?.[0]?a.ex[0].join(' : '):'');
+function ligne(r){
+ if(r.h)return`<li><h2>${r.h}</h2></li>`;
+ if(r.o)return`<li><div class="fr"><b>${esc(r.o.f)}</b><div class="liens">${r.o.l.map(w=>lien(w[0])).join('')}</div></div></li>`;
+ return`<li><button type="button" class="mot" data-id="${r.a.id}" aria-current="${r.a.id===actuel}"><b>${esc(r.a.m)}</b><small>${esc(r.a.c)}</small><span>${esc(court(r.a))}</span></button></li>`;
+}
+let actuel=0;
+function lister(){
+ $('liste').innerHTML=res.slice(0,vus).map(ligne).join('')||`<li class="vide">${e.fav?'Aucun favori ici. Ouvrez un mot, puis touchez « + Favori ».':'Aucun mot trouvé. Essayez un mot plus court, ou l’autre langue.'}</li>`;
+ $('plus').hidden=vus>=res.length;
+ const n=res.filter(r=>!r.h).length;
+ $('compte').textContent=n.toLocaleString('fr')+(n>1?' résultats':' résultat');
+}
+function maj(){
+ for(const m of['ki','fr'])$('m-'+m).setAttribute('aria-pressed',e.mode===m);
+ $('fav').setAttribute('aria-pressed',e.fav);$('cat').value=e.cat;
+ if($('q').value!==e.q)$('q').value=e.q;
+ $('q').placeholder=e.mode==='ki'?'Mot kinande, les accents sont facultatifs':'Mot français';
+ const src=e.mode==='ki'||e.fav?D:F;
+ $('lettres').hidden=!!e.q.trim();
+ $('lettres').innerHTML=[...new Set(src.map(o=>o.k[0]))].filter(c=>/[a-z]/.test(c)).sort().map(c=>`<button type="button" data-l="${c}" aria-pressed="${c===e.lettre}">${c.toUpperCase()}</button>`).join('');
+ chercher();vus=PAS;lister();$('gauche').scrollTop=0;
+}
+function fiche(a,jour){
+ const f=favoris.has(a.id),memes=(parCle.get(a.k)||[]).filter(b=>b!==a);
+ $('fiche').innerHTML=`<div class="barre"><button type="button" id="retour" class="bouton">← Retour</button><button type="button" id="aimer" class="bouton" aria-pressed="${f}">${f?'Favori ajouté':'+ Favori'}</button><button type="button" id="copier" class="bouton">Copier</button></div>
+ ${jour?'<h3>Mot du jour</h3>':''}<h2 lang="nnb">${esc(a.m)}</h2>
+ <p class="gram">${esc([a.c,a.cl&&'classe '+a.cl,a.rad&&'radical '+a.rad].filter(Boolean).join(' · '))}</p>
+ ${a.f0?`<p class="sens">${esc(a.f0)}</p>`:''}
+ ${a.ex?`<h3>${a.ex.length>1?'Exemples':'Exemple'}</h3><dl>${a.ex.map(x=>`<dt lang="nnb">${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`:''}
+ ${[['Variantes',a.v],['Synonymes',a.s]].map(([t,l])=>l?`<h3>${t}</h3><div class="liens">${l.map(lien).join('')}</div>`:'').join('')}
+ ${memes.length?`<h3>Même mot écrit sans les tons</h3>${memes.map(b=>`<button type="button" class="mot" style="padding-inline:0" data-id="${b.id}"><b>${esc(b.m)}</b><small>${esc(b.c)}</small><span>${esc(court(b))}</span></button>`).join('')}`:''}
+ <p class="source">Page ${a.p} de : Kambale Kavutirwaki et Ngessimo M. Mutaka, Dictionnaire kinande-français avec index français-kinande, Tervuren, 2012. © Musée royal de l’Afrique centrale. Usage privé ou éducatif.</p>`;
+ $('fiche').scrollTop=0;
+ $('retour').onclick=()=>{venu?history.back():(location.hash='',router())};
+ $('aimer').onclick=()=>{favoris.has(a.id)?favoris.delete(a.id):favoris.add(a.id);try{localStorage.setItem('favoris',JSON.stringify([...favoris]))}catch{}
+  const o=favoris.has(a.id);$('aimer').textContent=o?'Favori ajouté':'+ Favori';$('aimer').setAttribute('aria-pressed',o);if(e.fav){chercher();lister()}};
+ $('copier').onclick=async()=>{const t=[a.m+(a.c?` (${a.c})`:'')+(a.f0?' : '+a.f0:''),...(a.ex||[]).map(x=>x.join(' : '))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('copier').textContent='Copié'}catch{$('copier').textContent='Copie refusée'}};
+}
+let venu=false; // vrai si la fiche a été ouverte depuis la liste
+function router(){
+ const a=parId.get(+(location.hash.match(/^#mot-(\d+)$/)||[])[1]);
+ document.body.classList.toggle('ouvert',!!a);
+ if(a){actuel=a.id;fiche(a)}
+ else{actuel=0;const bons=D.filter(a=>a.f0&&a.ex&&a.ex[0][1]),j=new Date,n=Math.floor(Date.UTC(j.getFullYear(),j.getMonth(),j.getDate())/864e5);
+  fiche(bons[n*7919%bons.length],true)}
+ document.querySelectorAll('#liste .mot').forEach(b=>b.setAttribute('aria-current',+b.dataset.id===actuel));
+}
+function demarrer(garde){
+ if(garde?.mode)e={...e,...garde};
+ maj();router();
+ let t;
+ $('q').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{e.q=$('q').value;maj()},120)};
+ $('recherche').onsubmit=v=>{v.preventDefault();clearTimeout(t);e.q=$('q').value;maj();$('q').blur()};
+ for(const m of['ki','fr'])$('m-'+m).onclick=()=>{e.mode=m;e.lettre='';e.fav=false;maj()};
+ $('cat').onchange=()=>{e.cat=$('cat').value;maj()};
+ $('fav').onclick=()=>{e.fav=!e.fav;e.lettre='';maj()};
+ $('lettres').onclick=v=>{const l=v.target.dataset.l;if(l){e.lettre=l===e.lettre?'':l;maj()}};
+ $('plus').onclick=()=>{vus+=PAS;lister()};
+ addEventListener('click',v=>{const b=v.target.closest('[data-id]');if(b){venu=true;location.hash='mot-'+b.dataset.id}});
+ addEventListener('hashchange',router);
+}
+addEventListener('claude:export',v=>v.detail.setRows('#liste',res.filter(r=>!r.h).map(r=>r.o?{Mot:r.o.f,Traduction:r.o.l.map(w=>w[0]).join(' ; ')}:{Mot:r.a.m,Traduction:court(r.a)})));
+(async()=>{
+ try{
+  const t=$('donnees').textContent.trim();
+  let j;
+  if(t)j=JSON.parse(t); // version hors ligne : données dans la page
+  else{const r=await fetch('donnees.json');if(!r.ok)throw r.status;j=await r.json()}
+  j={dico:j.filter(o=>!Array.isArray(o)),index:j.filter(Array.isArray)};
+  preparer(j);
+  const h=window.claude?.hot;h?.snapshot?.(()=>e);
+  h?.ready?h.ready(demarrer):demarrer(h?.data);
+ }catch(x){$('compte').textContent='Le dictionnaire n’a pas pu être chargé. Rechargez la page.';console.error(x)}
+})();
+}
+</script>
+</body>
+</html>
