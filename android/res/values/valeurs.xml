@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Dictionnaire kinande</string>
+    <color name="icone">#e8ae1f</color>
+    <color name="bandeau">#e8ae1f</color>
+    <color name="fond">#ffffff</color>
+    <style name="Theme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/bandeau</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

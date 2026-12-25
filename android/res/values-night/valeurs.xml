@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bandeau">#5a2a0c</color>
+    <color name="fond">#1d0d06</color>
+    <style name="Theme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/bandeau</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
